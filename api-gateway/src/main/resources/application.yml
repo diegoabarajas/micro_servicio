@@ -1,0 +1,31 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      routes:
+        - id: risk-by-policy
+          uri: ${RISK_SERVICE_URL:http://localhost:8082}
+          predicates:
+            - Path=/polizas/*/riesgos
+        - id: risks
+          uri: ${RISK_SERVICE_URL:http://localhost:8082}
+          predicates:
+            - Path=/riesgos/**
+        - id: policies
+          uri: ${POLICY_SERVICE_URL:http://localhost:8081}
+          predicates:
+            - Path=/polizas/**
+        - id: core-mock
+          uri: ${CORE_MOCK_URL:http://localhost:8083}
+          predicates:
+            - Path=/core-mock/**
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics

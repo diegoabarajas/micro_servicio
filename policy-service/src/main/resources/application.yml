@@ -1,0 +1,36 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: policy-service
+  datasource:
+    url: ${MYSQL_URL:jdbc:mysql://localhost:3306/polizas_db?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false}
+    username: ${MYSQL_USER:root}
+    password: ${MYSQL_PASSWORD:root}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+app:
+  security:
+    api-key: ${API_KEY:123456}
+  business:
+    ipc-rate: ${IPC_RATE:0.10}
+  integrations:
+    core-mock:
+      base-url: ${CORE_MOCK_BASE_URL:http://localhost:8083}
+  kafka:
+    policy-topic: ${POLICY_TOPIC:policy-events}

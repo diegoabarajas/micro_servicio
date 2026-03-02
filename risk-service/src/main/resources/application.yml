@@ -1,0 +1,36 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: risk-service
+  datasource:
+    url: ${MYSQL_URL:jdbc:mysql://localhost:3306/polizas_db?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false}
+    username: ${MYSQL_USER:root}
+    password: ${MYSQL_PASSWORD:root}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "com.empresa.polizas.events"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+app:
+  security:
+    api-key: ${API_KEY:123456}
+  integrations:
+    policy-service:
+      base-url: ${POLICY_SERVICE_BASE_URL:http://localhost:8081}
+  kafka:
+    policy-topic: ${POLICY_TOPIC:policy-events}
